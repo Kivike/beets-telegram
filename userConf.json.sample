@@ -1,0 +1,10 @@
+{
+    
+    "updatesInterval": "1500", 
+    "username": "", 
+    "botName": "", 
+    "allowedUsers": false,
+    "host": "",
+    "telegramChatId": ""
+    "telegramHookPort": "5008"
+}

@@ -1,0 +1,4 @@
+node_modules/
+.vscode/
+userConf.json
+npm-debug.log
