@@ -6,6 +6,7 @@ About
 -----
 
 Beets integration with Telegram to inform about new albums imported
+Based on https://github.com/pintux/whataboutBot
 
 Running the bot
 -----
