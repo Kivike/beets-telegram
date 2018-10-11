@@ -39,7 +39,7 @@ function BeetsHook(bot, userConf) {
                 body = Buffer.concat(body).toString()
                 
                 albumData = JSON.parse(body)
-
+                console.log(albumData);
                 sendAlbumMessage(albumData, function (err, msg) {
                     if (err) {
                         response.statusCode = 500

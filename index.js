@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 'use strict'
 
 var debug = require('debug')('index');
@@ -34,7 +35,8 @@ function startPushServer(port){
         cert: fs.readFileSync('certs/certificate.pem')
     };
 
-    var token = process.env.TOKEN;
+    var token = userConf.telegramBotToken;
+
     //set a webhook.
     //For security, a valid POST URL to receive PUSH notifications contains the token, as only Telegram knows it.
     //so we can reasonable sure it's the caller.
@@ -81,33 +83,22 @@ debug('Starting Bot');
 debug('Available apps: ', apps);
 debug("------------------------------------------------");
 
-if (!process.env.TOKEN || process.env.TOKEN === undefined){
-    console.log('ERROR: Telegram Bot Token not specified');
-    console.log('Usage:');
-    console.log('TOKEN=<BOT TOKEN> [MODE=pull|push] [PORT=<push port>] node index.js');
-    console.log('TOKEN: the Telegram Bot API Token');
-    console.log('MODE: optional, enter pull for polling or push to ue webhooks; default is pull.');
-    console.log('PORT: optional, https port to listen to for push messages. Used only if MODE=push, defaults to 8443');
+const mode = process.env.MODE || 'pull';
+
+if(mode === 'pull'){
+    //polling loop
+    //unset any webhook
+    bot.unsetWebhook(function(err, output){
+        if(err) debug('Error in resetting webhooks: ', err);
+        else debug('webhooks unset', output.body);
+    });
+    debug('Starting Bot in PULL mode, starting polling...')
+    setInterval(startPullPolling, userConf.updatesInterval || 1000);
 }
 else{
+    //starting https server for push (webhook mode)
+    const port = process.env.PORT || 8443;
+    debug('Starting Bot in PUSH mode, HTTPS Webhook... port:',port);
+    startPushServer(port);
 
-    const mode = process.env.MODE || 'pull';
-
-    if(mode === 'pull'){
-        //polling loop
-        //unset any webhook
-        bot.unsetWebhook(function(err, output){
-            if(err) debug('Error in resetting webhooks: ', err);
-            else debug('webhooks unset', output.body);
-        });
-        debug('Starting Bot in PULL mode, starting polling...')
-        setInterval(startPullPolling, userConf.updatesInterval || 1000);
-    }
-    else{
-        //starting https server for push (webhook mode)
-        const port = process.env.PORT || 8443;
-        debug('Starting Bot in PUSH mode, HTTPS Webhook... port:',port);
-        startPushServer(port);
-
-    }
 }

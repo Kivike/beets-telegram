@@ -1,4 +1,5 @@
 node_modules/
 .vscode/
-userConf.json
+userConf.json*
+!userConf.json.sample
 npm-debug.log

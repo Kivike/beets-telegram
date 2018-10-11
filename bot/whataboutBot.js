@@ -6,6 +6,7 @@ var fs = require('fs');
 
 
 var generalConf = require('../generalConf.json');
+var userConf = require('../userConf.json');
 var apps = require('../apps.json');
 
 
@@ -14,7 +15,7 @@ function Bot(config){
     this.offset = 0;
     this.username = config.username;
     this.name = config.botName;
-    this.token = process.env.TOKEN;
+    this.token = userConf.telegramBotToken;
     this.allowedUsers = config.allowedUsers || false;
 }
 

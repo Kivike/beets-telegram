@@ -43,8 +43,8 @@ class TelegramNotify(BeetsPlugin):
             response = urllib2.urlopen(req, json.dumps(json_data)) 
             if 200 == response.getcode():
                 print 'Telegram notified'
-        except Exception, e:
-            print e.reason
+        except Exception as e:
+            print str(type(e)) + ': ' + str(e)
 
     def get_resized_art(self, file_path):
         if not self.validate_art_size(file_path):
