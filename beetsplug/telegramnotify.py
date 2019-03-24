@@ -18,9 +18,11 @@ class TelegramNotify(BeetsPlugin):
         if not album.artpath:
             print 'Missing album art'
             return
+        else:
+            print 'Original artpath: ' + album.artpath
 
         artpath = self.get_resized_art(album.artpath)
-        print 'Art path: ' + artpath
+        print 'Resized art path: ' + artpath
 
         artist = album.albumartist
         album_name = album.album
@@ -52,7 +54,6 @@ class TelegramNotify(BeetsPlugin):
             
             copyfile(file_path, tmp_file)
             tmp_file = ArtResizer.shared.resize(self.ART_SIZE, tmp_file)
-            print tmp_file
             return tmp_file
         return file_path
 
