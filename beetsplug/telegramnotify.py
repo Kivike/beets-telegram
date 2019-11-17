@@ -11,6 +11,7 @@ class TelegramNotify(BeetsPlugin):
     # Wanted art size, image will be downscaled if it's larger
     ART_SIZE = 200
 
+    # Telegram bot API URL
     API_BASE_URL = 'https://api.telegram.org/bot'
 
     def __init__(self):
@@ -41,6 +42,7 @@ class TelegramNotify(BeetsPlugin):
             print 'Failed to notify telegram'
 
     def get_resized_art(self, file_path):
+        """Resize art if the size is too large"""
         if not self.validate_art_size(file_path):
             tmp_file = tempfile.TemporaryFile().name
             
@@ -50,12 +52,18 @@ class TelegramNotify(BeetsPlugin):
         return file_path
 
     def validate_art_size(self, file_path):
+        """Check if image size exceeds allowed limit"""
         size = ArtResizer.shared.get_size(file_path)
         short_edge = min(size)
         
         return short_edge <= self.ART_SIZE
 
     def sendPhotoMessage(self, img_path, msg):
+        """Send image with caption to telegram chat
+        Returns True if successful, False if error is returned
+        """
+        result = True
+
         print 'Sending message to Telegram'
         bot_token = self.config['bot_token'].get();
         chat_id = self.config['chat_id'].get();
@@ -74,16 +82,17 @@ class TelegramNotify(BeetsPlugin):
             'photo': img
         }
 
-        response = requests.post(req_url, data=data, files=files)
+        try:
+            response = requests.post(req_url, data=data, files=files)
+            json_data = response.json()
+
+            if 'error_code' in json_data:
+                error = json_data['description']
+                print "Error code %s returned: %s" % (json_data['error_code'], error)
+                result = False
+        except e:
+            print str(e)
+            result = False
+
         img.close()
-
-        json_data = response.json()
-
-        if 'error_code' in json_data:
-            error = json_data['description']
-            print "Error code %s returned: %s" % (json_data['error_code'],
-                    error)
-            return False
-        return True
-
-
+        return result
