@@ -32,27 +32,13 @@ class TelegramNotify(BeetsPlugin):
         genre = album.genre.replace(';', ' /')
         year = album.year
 
-        self.sendPhotoMessage(artpath, 'test')
-        
-        #json_data = {
-        #    'artist': artist,
-        #    'album': album_name,
-        #    'genre': genre,
-        #    'artpath': artpath,
-        #    'year': year
-        #}
-        #host = self.config['host'].get()
-        #port = self.config['port'].get()
-        #req = urllib2.Request(host + ':' + str(port))
-        #req.add_header('Content-Type', 'application/json')
-        
-        #try:
-        #    response = urllib2.urlopen(req, json.dumps(json_data)) 
-        #    if 200 == response.getcode():
-        #        print 'Telegram notified'
-        #except Exception as e:
-        #    print str(type(e)) + ': ' + str(e)
+        msg = "Album imported\n"
+        msg += '*%s - %s* (%s) (%s)' % (artist, album_name, year, genre)
 
+        if self.sendPhotoMessage(artpath, msg):
+            print 'Telegram notified'
+        else:
+            print 'Failed to notify telegram'
 
     def get_resized_art(self, file_path):
         if not self.validate_art_size(file_path):
@@ -71,20 +57,33 @@ class TelegramNotify(BeetsPlugin):
 
     def sendPhotoMessage(self, img_path, msg):
         print 'Sending message to Telegram'
-        bot_token = self.config('t_bot_token').get();
-        chat_id = self.config('t_chat_id').get();
+        bot_token = self.config['bot_token'].get();
+        chat_id = self.config['chat_id'].get();
 
-        req_url = API_BASE_URL + '/' + bot_token + '/' + sendPhoto
+        req_url = self.API_BASE_URL + bot_token + '/sendPhoto'
 
-        img = open(img_path)
+        img = open(img_path, 'rb')
 
-        form_data = {
+        data = {
             'chat_id': chat_id,
-            'parse_mode': 'markdown',
-            'caption': msg,
+            'parse_mode': 'Markdown',
+            'caption': msg
+        }
+
+        files = {
             'photo': img
         }
 
-        response = requests.post(req_url, form_data)
+        response = requests.post(req_url, data=data, files=files)
         img.close()
-        print response
+
+        json_data = response.json()
+
+        if 'error_code' in json_data:
+            error = json_data['description']
+            print "Error code %s returned: %s" % (json_data['error_code'],
+                    error)
+            return False
+        return True
+
+
