@@ -2,7 +2,6 @@ from beets.plugins import BeetsPlugin
 from beets.util.artresizer import ArtResizer
 from shutil import copyfile
 import json
-import urllib2
 import tempfile
 import requests
 
