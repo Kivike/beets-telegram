@@ -36,7 +36,7 @@ class TelegramNotify(BeetsPlugin):
 
     def get_resized_art(self, art_file_path):
         """Resize art if the size is too large"""
-        size = ArtResizer.shared.get_size(file_path)
+        size = ArtResizer.shared.get_size(art_file_path)
         
         if min(size) > self.ART_MAX_SIZE:
             resized_file_path = ArtResizer.shared.resize(self.ART_SIZE, art_file_path)
