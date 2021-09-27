@@ -24,7 +24,7 @@ class TelegramNotify(BeetsPlugin):
             print(f"Original artpath: {album.artpath}")
             artpath = self.get_resized_art(album.artpath)
             msg = self.format_caption(album)
-            self.sendPhotoMessage(artpath, msg):
+            self.sendPhotoMessage(artpath, msg)
         except Exception as e:
             print(f"Telegram Notify error: {str(e)}")
 
