@@ -21,7 +21,7 @@ class TelegramNotify(BeetsPlugin):
             if not album.artpath:
                 print("Missing album art - skipping Telegram notification")
                 return
-            print(f"Original artpath: {album.artpath}"")
+            print(f"Original artpath: {album.artpath}")
             artpath = self.get_resized_art(album.artpath)
             msg = self.format_caption(album)
             self.sendPhotoMessage(artpath, msg):
