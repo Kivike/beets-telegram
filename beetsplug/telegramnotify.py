@@ -25,12 +25,12 @@ class TelegramNotify(BeetsPlugin):
             msg = self.format_caption(album)
             self.sendPhotoMessage(artpath, msg)
         except Exception as e:
-            print(f"Telegram Notify error: {str(e)}")
+            print(f"Telegram Notify error: {e}")
 
     def format_caption(self, album):
         artist = album.albumartist
         album_name = album.album
-        genre = album.genre.replace(';', ' /')
+        genre = album.genre.replace(';', ' / ')
         year = album.year
         return f"Album imported\n*{artist} - {album_name}* ({year}) ({genre})"
 
@@ -66,5 +66,5 @@ class TelegramNotify(BeetsPlugin):
                 if 'error_code' in json_data:
                     error = json_data['description']
                     print(f"Error code {json_data['error_code']} returned: {error}")
-            except e:
-                print(str(e))
+            except Exception e:
+                print(e)
