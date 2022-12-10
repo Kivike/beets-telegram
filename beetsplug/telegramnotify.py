@@ -66,5 +66,5 @@ class TelegramNotify(BeetsPlugin):
                 if 'error_code' in json_data:
                     error = json_data['description']
                     print(f"Error code {json_data['error_code']} returned: {error}")
-            except Exception e:
+            except Exception as e:
                 print(e)
