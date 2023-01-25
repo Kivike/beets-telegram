@@ -5,6 +5,8 @@ import json
 import tempfile
 import requests
 
+REQ_TIMEOUT_SEC=30
+
 class TelegramNotify(BeetsPlugin):
     # Wanted art size, image will be downscaled if it's larger
     ART_MAX_SIZE = 200
@@ -60,7 +62,7 @@ class TelegramNotify(BeetsPlugin):
                 'photo': img
             }
             try:
-                response = requests.post(req_url, data=data, files=files)
+                response = requests.post(req_url, data=data, files=files, timeout=REQ_TIMEOUT_SEC)
                 print('Sent message to Telegram')
                 json_data = response.json()
                 if 'error_code' in json_data:
