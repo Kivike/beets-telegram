@@ -1,0 +1,14 @@
+[project]
+name = "telegramnotify"
+version = "0.1.1"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "beets>=2.10.0",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.15.11",
+]

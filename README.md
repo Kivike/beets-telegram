@@ -1,23 +1,16 @@
-Telegram Beets notifier
-==================================
+# Beets Telegram notifier
 
+Sends a message with photo to Telegram chat when an album is imported using [beets](https://beets.readthedocs.io).
 
-About
------
-
-Beets integration with Telegram to inform about new albums imported
-Based on https://github.com/pintux/whataboutBot
+## Usage
 
 Running the bot
 -----
-1. Copy userConf.json.sample to userConf.json and fill all values
-2. Add the directory to PYTHONPATH
-3. Add 'telegramnotify' to plugins in Beets config.yaml
+1. Add `telegramnotify` to `plugins:` in config.yaml of beets.
+2. Add config section for `telegramnotify`:
 
-Solving issues
------
-"Plugin telegramnotify not found" when running beet import
-- Add directory containing beetsplug directory to PYTHONPATH environmental variable, not the beetsplug directory itself.
-
-Plugin failing to find the album art
-- Move telegramnotify plugin to earlier spot in plugins list of beet config file. Other plugins can cause issues with this one.
+```yaml
+telegramnotify:
+    bot_token: "<YOUR_TELEGRAM_BOT_TOKEN>"
+    chat_id: "<YOUR_TELEGRAM_CHAT_ID>"
+```
