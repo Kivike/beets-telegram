@@ -1,6 +1,6 @@
-# Beets Telegram notifier
+# Beets Telegram integration
 
-Sends a message with photo to Telegram chat when an album is imported using [beets](https://beets.readthedocs.io).
+A plugin for [beets](https://beets.readthedocs.io) that sends a message to a Telegram chat when an album is imported.
 
 ## Usage
 
