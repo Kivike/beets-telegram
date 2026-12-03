@@ -1,7 +1,7 @@
 [project]
-name = "telegramnotify"
-version = "0.1.1"
-description = "Add your description here"
+name = "beets-telegram"
+version = "0.1.2"
+description = "Telegram notification plugin for beets"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

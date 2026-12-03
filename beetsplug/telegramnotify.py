@@ -1,3 +1,6 @@
+import json
+
+from beets.library import Library
 from beets.plugins import BeetsPlugin
 from beets.util.artresizer import ArtResizer
 from beets.library.models import Album
@@ -15,23 +18,67 @@ ENCODING = "utf-8"
 
 class TelegramNotify(BeetsPlugin):
     def __init__(self) -> None:
-        super(TelegramNotify, self).__init__()
+        super().__init__()
         self.register_listener("album_imported", self.album_imported)
 
-    def album_imported(self, lib, album: Album):
+    def album_imported(self, lib: Library, album: Album):
         try:
+            if self._is_already_existing(lib, album):
+                self._log.info("Album already in library - skipping Telegram notification")
+                return
+
             if not album.artpath:
                 self._log.info("Missing album art - skipping Telegram notification")
                 return
             self._log.info(f"Original artpath: {album.artpath.decode(ENCODING)}")
             artpath = self._get_resized_art(album.artpath)
             msg = self._format_caption(album)
+
+            nd_link = self._get_nd_link(album)
+            print("ND LINK: ", nd_link)
             self._send_photo_message(artpath, msg)
             self._log.info(
                 f"Sent Telegram message for {album.albumartist} - {album.album}"
             )
         except Exception as e:
             self._log.error(f"Telegram Notify error: {e}")
+
+    def _get_nd_link(self, album: Album) -> str:
+        nd_url_int = self.config["navidrome_internal_url"].get()
+        nd_url_ext = self.config["navidrome_external_url"].get()
+        nd_api_key = self.config["navidrome_api_key"].get()
+        mb_id = album.musicbrainz_albumid
+        if not mb_id:
+            self._log.warning(
+                f"Album {album.albumartist} - {album.album} has no MusicBrainz ID, cannot generate Navidrome link"
+            )
+            return ""
+
+        args = "&".join([
+             f"apiKey={nd_api_key}",
+            "v=1.16.1",
+            "c=beets-import",
+            "f=json",
+            f"query={mb_id}",
+            "artistCount=0"
+        ])
+        album_query_url = f"{nd_url_int}/api/v1/album/{album.id}?{args}"
+        resp = requests.post(album_query_url)
+        resp_json = json.loads(resp.text)
+        nd_album = resp_json["subsonic-response"]["searchResult3"]["album"][0]
+        nd_album_id = nd_album["id"]
+        nd_album_link = f"{nd_url_ext}/app/#/album/{nd_album_id}/show"
+        return nd_album_link
+
+
+    def _is_already_existing(self, lib: Library, album: Album) -> bool:
+        """Returns True if album was already in the library before it was re-imported"""
+        existing_query = (
+            (Album.albumartist == album.albumartist)
+            & (Album.album == album.album)
+        )
+        existing = lib.albums(existing_query)
+        return any(existing)
 
     def _format_caption(self, album: Album) -> str:
         artist = album.albumartist
