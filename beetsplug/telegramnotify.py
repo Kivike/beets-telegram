@@ -112,7 +112,7 @@ class TelegramNotify(BeetsPlugin):
                 "Sent Telegram message for {}: {}", album.albumartist, album.album
             )
         except Exception as e:
-            self._log.exception("Telegram Notify error: {}: {}", str(e) or repr(e))
+            self._log.exception("Telegram Notify error: {}", str(e) or repr(e))
 
     def _nd_scan(self, lib: Library, album: Album) -> None:
         self._nd_client.start_scan(lib, album)
